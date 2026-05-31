@@ -1,0 +1,57 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+  <world name="default">
+    <include>
+      <uri>model://sun</uri>
+    </include>
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    <include>
+      <uri>model://asphalt_plane</uri>
+    </include>
+
+    <!-- Cooperative ROS 2 rover loaded at world startup. This is REQUIRED:
+         libgazebo_ros_ackermann_drive auto-computes wheel separation / radius
+         from link world poses in its Load() and has no SDF override for them.
+         When the model is spawned at runtime (spawn_entity.py) Load() runs
+         before the links are placed, so separation=0 and the odometry/PID go
+         NaN (odom twist = nan) and the rover never moves. Loading it with the
+         world places the links first, so the geometry is computed correctly.
+         iris is spawned by PX4 at the origin; rover sits 3 m in +X. -->
+    <include>
+      <uri>model://rover_ros2</uri>
+      <!-- P4 防撞: rover 出生点从 3 0 拉远到 6 0, 与 iris 出生点(约 1.0 0.98)
+           相距约 5 m, 避免启动/起飞阶段两者贴近相撞。 -->
+      <pose>6 0 0.3 0 0 0</pose>
+      <name>rover</name>
+    </include>
+
+    <physics name='default_physics' default='0' type='ode'>
+      <gravity>0 0 -9.8066</gravity>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <!-- iters raised 10->100: the ackermann rover's stiff steering/contact
+               constraints diverge under the coarse 10-iter solver that is fine
+               for the iris quadrotor, sending wheel joint velocities (and thus
+               the plugin odometry) to NaN the instant a cmd_vel is applied.
+               max_step_size stays 0.004 so PX4 lockstep timing is unchanged. -->
+          <iters>100</iters>
+          <sor>1.3</sor>
+          <use_dynamic_moi_rescaling>0</use_dynamic_moi_rescaling>
+        </solver>
+        <constraints>
+          <cfm>0</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>100</contact_max_correcting_vel>
+          <contact_surface_layer>0.001</contact_surface_layer>
+        </constraints>
+      </ode>
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+      <magnetic_field>6.0e-6 2.3e-5 -4.2e-5</magnetic_field>
+    </physics>
+  </world>
+</sdf>
