@@ -4,7 +4,7 @@
   <name>offboard_control</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="ros@todo.todo">ros</maintainer>
+  <maintainer email="2668330670@qq.com">July</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>

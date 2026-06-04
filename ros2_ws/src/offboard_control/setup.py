@@ -19,8 +19,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='ros',
-    maintainer_email='ros@todo.todo',
+    maintainer='July',
+    maintainer_email='2668330670@qq.com',
     description='TODO: Package description',
     license='TODO: License declaration',
     extras_require={
